@@ -11,12 +11,31 @@ metadata:
   namespace: higress-system
 spec:
   enableStatus: true
-  local: true
+  local: false
+  replicas: 1
   jwtPolicy: "third-party-jwt"
   image:
     repository: "higress-registry.cn-hangzhou.cr.aliyuncs.com/higress/gateway"
     tag: "1.1.0"
     imagePullPolicy: "IfNotPresent"
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "512Mi"
+  autoScaling:
+    enable: true
+    mode: NativeHPA
+    minReplicas: 1
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 80
+  scheduling:
+    schedulerName: default-scheduler
+    labels:
+      workload-class: online-gateway
+    annotations:
+      koordinator.sh/qosClass: LS
+    # Replace with an existing PriorityClass in your cluster when needed.
+    # priorityClassName: higress-online-high
   rollingMaxSurge: 100%
   rollingMaxUnavailable: 25%
   meshConfig:
